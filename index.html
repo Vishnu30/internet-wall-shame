@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Internet Wall of Fame & Shame 🚀</title>
+  <meta name="description" content="Get yourself immortalized on the internet. Submit your message to the Wall of Fame & Shame!" />
+  <meta property="og:title" content="Internet Wall of Fame & Shame 🚀" />
+  <meta property="og:description" content="Get yourself immortalized on the internet 😏 Join 247+ people already on the wall." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://internetwall.vercel.app" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Internet Wall of Fame & Shame 🚀" />
+  <meta name="twitter:description" content="Get yourself immortalized on the internet 😏" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg: #0a0a0f;
+      --bg-card: #12121a;
+      --bg-card-hover: #1a1a28;
+      --bg-elevated: #16161f;
+      --text: #e8e6f0;
+      --text-dim: #8a87a0;
+      --text-muted: #5c5a6e;
+      --accent: #ff6b35;
+      --accent-glow: rgba(255, 107, 53, 0.25);
+      --premium: #ffd700;
+      --premium-glow: rgba(255, 215, 0, 0.2);
+      --featured: #00d4ff;
+      --featured-glow: rgba(0, 212, 255, 0.15);
+      --free: #8a87a0;
+      --border: rgba(255, 255, 255, 0.06);
+      --border-hover: rgba(255, 255, 255, 0.12);
+      --shadow: 0 4px 24px rgba(0,0,0,0.4);
+      --radius: 16px;
+      --radius-sm: 10px;
+      --font-display: 'Syne', sans-serif;
+      --font-body: 'DM Sans', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+      --modal-bg: rgba(0, 0, 0, 0.7);
+    }
+
+    [data-theme="light"] {
+      --bg: #f5f3f0;
+      --bg-card: #ffffff;
+      --bg-card-hover: #faf8f5;
+      --bg-elevated: #edeae5;
+      --text: #1a1a2e;
+      --text-dim: #6b6884;
+      --text-muted: #9995b0;
+      --border: rgba(0, 0, 0, 0.08);
+      --border-hover: rgba(0, 0, 0, 0.15);
+      --shadow: 0 4px 24px rgba(0,0,0,0.08);
+      --modal-bg: rgba(255, 255, 255, 0.85);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background 0.4s ease, color 0.4s ease;
+    }
+
+    /* ===== NOISE TEXTURE OVERLAY ===== */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    /* ===== SCROLLBAR ===== */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--text-muted); border-radius: 3px; }
+
+    /* ===== TOP NAV ===== */
+    .topnav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 16px 32px;
+      background: color-mix(in srgb, var(--bg) 80%, transparent);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topnav-logo {
+      font-family: var(--font-display);
+      font-weight: 800; font-size: 18px;
+      background: linear-gradient(135deg, var(--accent), #ff9a5c);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .topnav-actions { display: flex; gap: 12px; align-items: center; }
+
+    .theme-toggle {
+      width: 40px; height: 40px; border-radius: 50%;
+      border: 1px solid var(--border); background: var(--bg-card);
+      color: var(--text); cursor: pointer; font-size: 18px;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.3s ease;
+    }
+    .theme-toggle:hover { border-color: var(--accent); transform: scale(1.1); }
+
+    /* ===== HERO ===== */
+    .hero {
+      padding: 140px 32px 60px;
+      text-align: center;
+      position: relative;
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: 60px; left: 50%; transform: translateX(-50%);
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, var(--accent-glow) 0%, transparent 70%);
+      pointer-events: none;
+      filter: blur(80px);
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-family: var(--font-mono); font-size: 13px;
+      color: var(--accent); background: rgba(255, 107, 53, 0.08);
+      border: 1px solid rgba(255, 107, 53, 0.2);
+      padding: 8px 18px; border-radius: 100px;
+      margin-bottom: 28px;
+      animation: fadeUp 0.6s ease both;
+    }
+    .hero-badge .pulse {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--accent);
+      animation: pulse 2s ease-in-out infinite;
+    }
+    .hero h1 {
+      font-family: var(--font-display);
+      font-size: clamp(36px, 6vw, 72px);
+      font-weight: 800;
+      line-height: 1.05;
+      letter-spacing: -2px;
+      margin-bottom: 20px;
+      animation: fadeUp 0.6s 0.1s ease both;
+    }
+    .hero h1 .gradient {
+      background: linear-gradient(135deg, var(--accent) 0%, #ffd700 50%, #00d4ff 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .hero p {
+      font-size: clamp(16px, 2vw, 22px);
+      color: var(--text-dim);
+      max-width: 520px; margin: 0 auto 36px;
+      animation: fadeUp 0.6s 0.2s ease both;
+    }
+    .hero-cta {
+      display: inline-flex; align-items: center; gap: 10px;
+      font-family: var(--font-display);
+      font-weight: 700; font-size: 17px;
+      color: #fff; background: linear-gradient(135deg, var(--accent), #e85520);
+      border: none; padding: 16px 36px; border-radius: 100px;
+      cursor: pointer; text-decoration: none;
+      box-shadow: 0 4px 20px var(--accent-glow);
+      transition: all 0.3s ease;
+      animation: fadeUp 0.6s 0.3s ease both;
+    }
+    .hero-cta:hover { transform: translateY(-3px) scale(1.03); box-shadow: 0 8px 32px var(--accent-glow); }
+    .hero-cta:active { transform: translateY(0) scale(0.98); }
+
+    .counter {
+      margin-top: 28px;
+      font-family: var(--font-mono);
+      font-size: 14px; color: var(--text-muted);
+      animation: fadeUp 0.6s 0.4s ease both;
+    }
+    .counter strong { color: var(--accent); font-size: 18px; }
+
+    /* ===== FILTERS ===== */
+    .filters {
+      display: flex; gap: 8px; justify-content: center;
+      padding: 0 32px 32px; flex-wrap: wrap;
+      animation: fadeUp 0.6s 0.5s ease both;
+    }
+    .filter-btn {
+      font-family: var(--font-body);
+      font-size: 14px; font-weight: 500;
+      padding: 8px 20px; border-radius: 100px;
+      border: 1px solid var(--border);
+      background: var(--bg-card); color: var(--text-dim);
+      cursor: pointer; transition: all 0.25s ease;
+    }
+    .filter-btn:hover { border-color: var(--accent); color: var(--text); }
+    .filter-btn.active {
+      background: var(--accent); color: #fff;
+      border-color: var(--accent);
+    }
+
+    /* ===== WALL GRID ===== */
+    .wall {
+      max-width: 1200px; margin: 0 auto;
+      padding: 0 32px 80px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 20px;
+    }
+
+    /* ===== TILE CARD ===== */
+    .tile {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      position: relative;
+      transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+      animation: fadeUp 0.5s ease both;
+      overflow: hidden;
+    }
+    .tile::before {
+      content: '';
+      position: absolute; inset: 0;
+      border-radius: var(--radius);
+      opacity: 0;
+      transition: opacity 0.35s ease;
+      pointer-events: none;
+    }
+    .tile:hover {
+      transform: translateY(-4px);
+      border-color: var(--border-hover);
+      box-shadow: var(--shadow);
+    }
+    .tile:hover::before { opacity: 1; }
+
+    .tile.premium::before { background: linear-gradient(135deg, var(--premium-glow), transparent 60%); }
+    .tile.featured::before { background: linear-gradient(135deg, var(--featured-glow), transparent 60%); }
+
+    .tile.premium { border-color: rgba(255, 215, 0, 0.2); }
+    .tile.featured { border-color: rgba(0, 212, 255, 0.12); }
+
+    .tile-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .tile-name {
+      font-family: var(--font-display);
+      font-weight: 700; font-size: 16px;
+    }
+    .tile-badge {
+      font-family: var(--font-mono);
+      font-size: 11px; font-weight: 600;
+      padding: 4px 10px; border-radius: 100px;
+      text-transform: uppercase; letter-spacing: 0.5px;
+    }
+    .tile-badge.premium { background: rgba(255, 215, 0, 0.12); color: var(--premium); }
+    .tile-badge.featured { background: rgba(0, 212, 255, 0.1); color: var(--featured); }
+    .tile-badge.free { background: rgba(138, 135, 160, 0.1); color: var(--free); }
+
+    .tile-message {
+      font-size: 15px; line-height: 1.55;
+      color: var(--text); margin-bottom: 16px;
+      word-break: break-word;
+    }
+    .tile-footer { display: flex; align-items: center; justify-content: space-between; }
+    .tile-link {
+      font-size: 13px; color: var(--accent);
+      text-decoration: none; font-weight: 500;
+      transition: opacity 0.2s;
+    }
+    .tile-link:hover { opacity: 0.75; text-decoration: underline; }
+
+    .share-btn {
+      display: flex; align-items: center; gap: 5px;
+      font-size: 12px; font-weight: 500;
+      color: var(--text-muted); background: none;
+      border: 1px solid var(--border);
+      padding: 5px 12px; border-radius: 100px;
+      cursor: pointer; transition: all 0.25s ease;
+    }
+    .share-btn:hover { color: var(--accent); border-color: var(--accent); }
+    .share-btn.copied { color: #22c55e; border-color: #22c55e; }
+
+    /* ===== PREMIUM PIN INDICATOR ===== */
+    .pin-icon {
+      position: absolute; top: 14px; right: 14px;
+      font-size: 16px; opacity: 0.6;
+    }
+
+    /* ===== SCARCITY BANNER ===== */
+    .scarcity {
+      text-align: center; padding: 20px 32px;
+      font-family: var(--font-mono); font-size: 13px;
+      color: var(--premium);
+      animation: fadeUp 0.6s 0.45s ease both;
+    }
+    .scarcity .bar {
+      display: block; max-width: 300px; margin: 10px auto 0;
+      height: 6px; border-radius: 3px;
+      background: var(--bg-elevated); overflow: hidden;
+    }
+    .scarcity .bar-fill {
+      height: 100%; border-radius: 3px;
+      background: linear-gradient(90deg, var(--premium), var(--accent));
+      transition: width 1s ease;
+    }
+
+    /* ===== MODAL ===== */
+    .modal-overlay {
+      position: fixed; inset: 0; z-index: 200;
+      background: var(--modal-bg);
+      backdrop-filter: blur(12px);
+      display: flex; align-items: center; justify-content: center;
+      padding: 24px;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+    .modal-overlay.open { opacity: 1; pointer-events: all; }
+
+    .modal {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      width: 100%; max-width: 520px;
+      max-height: 90vh; overflow-y: auto;
+      padding: 36px;
+      transform: translateY(20px) scale(0.97);
+      transition: transform 0.3s ease;
+      box-shadow: 0 24px 80px rgba(0,0,0,0.3);
+    }
+    .modal-overlay.open .modal { transform: translateY(0) scale(1); }
+
+    .modal h2 {
+      font-family: var(--font-display);
+      font-weight: 800; font-size: 26px;
+      margin-bottom: 6px;
+    }
+    .modal .subtitle {
+      color: var(--text-dim); font-size: 14px; margin-bottom: 28px;
+    }
+    .modal-close {
+      position: absolute; top: 16px; right: 20px;
+      background: none; border: none; color: var(--text-muted);
+      font-size: 24px; cursor: pointer; padding: 4px;
+      transition: color 0.2s;
+    }
+    .modal-close:hover { color: var(--text); }
+
+    /* Form */
+    .form-group { margin-bottom: 20px; position: relative; }
+    .form-group label {
+      display: block; font-size: 13px; font-weight: 600;
+      color: var(--text-dim); margin-bottom: 8px;
+      font-family: var(--font-mono); text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .form-group input, .form-group textarea {
+      width: 100%; font-family: var(--font-body);
+      font-size: 15px; color: var(--text);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      outline: none; transition: border-color 0.25s;
+    }
+    .form-group input:focus, .form-group textarea:focus {
+      border-color: var(--accent);
+    }
+    .form-group textarea { resize: vertical; min-height: 80px; }
+    .char-count {
+      position: absolute; bottom: 10px; right: 14px;
+      font-size: 11px; font-family: var(--font-mono);
+      color: var(--text-muted);
+    }
+    .char-count.warn { color: var(--accent); }
+
+    /* Tier selector */
+    .tier-options { display: flex; flex-direction: column; gap: 10px; }
+    .tier-option {
+      display: flex; align-items: center; gap: 14px;
+      padding: 16px; border-radius: var(--radius-sm);
+      border: 2px solid var(--border);
+      cursor: pointer; transition: all 0.25s ease;
+      position: relative;
+    }
+    .tier-option:hover { border-color: var(--border-hover); }
+    .tier-option.selected { border-color: var(--accent); background: rgba(255, 107, 53, 0.04); }
+
+    .tier-option input[type="radio"] { display: none; }
+    .tier-radio {
+      width: 20px; height: 20px; border-radius: 50%;
+      border: 2px solid var(--border); flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      transition: border-color 0.25s;
+    }
+    .tier-option.selected .tier-radio { border-color: var(--accent); }
+    .tier-option.selected .tier-radio::after {
+      content: '';
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--accent);
+    }
+    .tier-info { flex: 1; }
+    .tier-name {
+      font-family: var(--font-display);
+      font-weight: 700; font-size: 15px;
+    }
+    .tier-desc { font-size: 13px; color: var(--text-dim); margin-top: 2px; }
+    .tier-price {
+      font-family: var(--font-mono);
+      font-weight: 600; font-size: 16px;
+      color: var(--accent);
+    }
+    .tier-option.premium-tier .tier-name { color: var(--premium); }
+    .tier-option.featured-tier .tier-name { color: var(--featured); }
+
+    .popular-tag {
+      position: absolute; top: -9px; right: 12px;
+      font-family: var(--font-mono); font-size: 10px;
+      font-weight: 600; text-transform: uppercase;
+      background: var(--accent); color: #fff;
+      padding: 2px 8px; border-radius: 4px;
+    }
+
+    .submit-btn {
+      width: 100%; margin-top: 24px;
+      font-family: var(--font-display);
+      font-weight: 700; font-size: 16px;
+      color: #fff; background: linear-gradient(135deg, var(--accent), #e85520);
+      border: none; padding: 16px; border-radius: var(--radius-sm);
+      cursor: pointer; transition: all 0.3s ease;
+    }
+    .submit-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 24px var(--accent-glow); }
+    .submit-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
+
+    /* ===== SUCCESS PAGE ===== */
+    .success-container {
+      display: flex; align-items: center; justify-content: center;
+      min-height: 100vh; padding: 32px; text-align: center;
+    }
+    .success-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 20px; padding: 48px;
+      max-width: 500px; width: 100%;
+      box-shadow: var(--shadow);
+      animation: fadeUp 0.5s ease both;
+    }
+    .success-emoji { font-size: 64px; margin-bottom: 20px; }
+    .success-card h2 {
+      font-family: var(--font-display);
+      font-weight: 800; font-size: 28px;
+      margin-bottom: 12px;
+    }
+    .success-card p { color: var(--text-dim); line-height: 1.6; margin-bottom: 24px; }
+    .success-link {
+      display: inline-flex; align-items: center; gap: 8px;
+      color: var(--accent); text-decoration: none;
+      font-weight: 600; font-size: 15px;
+    }
+    .success-link:hover { text-decoration: underline; }
+
+    /* ===== FOOTER ===== */
+    .footer {
+      text-align: center; padding: 40px 32px;
+      border-top: 1px solid var(--border);
+      font-size: 14px; color: var(--text-muted);
+    }
+    .footer a { color: var(--accent); text-decoration: none; }
+    .footer a:hover { text-decoration: underline; }
+
+    /* ===== LOADING ===== */
+    .loading {
+      text-align: center; padding: 80px 32px;
+      color: var(--text-dim);
+    }
+    .spinner {
+      width: 32px; height: 32px; border: 3px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%; margin: 0 auto 16px;
+      animation: spin 0.8s linear infinite;
+    }
+
+    .empty-state {
+      text-align: center; padding: 80px 32px;
+      color: var(--text-muted);
+      grid-column: 1 / -1;
+    }
+    .empty-state .emoji { font-size: 48px; margin-bottom: 16px; }
+
+    /* ===== TOAST ===== */
+    .toast {
+      position: fixed; bottom: 32px; left: 50%; transform: translateX(-50%) translateY(80px);
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px 24px;
+      font-size: 14px; color: var(--text);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+      z-index: 300; pointer-events: none;
+      opacity: 0; transition: all 0.3s ease;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* ===== ANIMATIONS ===== */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(1.5); }
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 640px) {
+      .topnav { padding: 12px 16px; }
+      .hero { padding: 120px 20px 40px; }
+      .hero h1 { letter-spacing: -1px; }
+      .wall { padding: 0 16px 60px; grid-template-columns: 1fr; gap: 14px; }
+      .tile { padding: 20px; }
+      .modal { padding: 28px 20px; border-radius: 16px; }
+      .filters { padding: 0 16px 24px; }
+    }
+
+    /* ===== CONFIG BANNER (for setup mode) ===== */
+    .config-banner {
+      background: rgba(255, 107, 53, 0.08);
+      border: 1px solid rgba(255, 107, 53, 0.2);
+      border-radius: var(--radius-sm);
+      padding: 20px 24px;
+      max-width: 800px; margin: 0 auto 32px;
+      font-size: 14px; color: var(--text-dim);
+      line-height: 1.7;
+    }
+    .config-banner code {
+      font-family: var(--font-mono);
+      background: var(--bg-elevated);
+      padding: 2px 8px; border-radius: 4px;
+      font-size: 12px; color: var(--accent);
+    }
+    .config-banner strong { color: var(--text); }
+  </style>
+</head>
+<body>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <!-- Top Navigation -->
+  <nav class="topnav">
+    <div class="topnav-logo">WALL//</div>
+    <div class="topnav-actions">
+      <button class="theme-toggle" id="themeToggle" title="Toggle theme">🌙</button>
+    </div>
+  </nav>
+
+  <!-- Main Content Container -->
+  <div id="app"></div>
+
+  <script>
+    // =========================================================
+    //  CONFIGURATION — Edit these values before deploying
+    // =========================================================
+    const CONFIG = {
+      // Replace with your Google Sheet ID
+      // The sheet must be public and have columns: Name | Message | Link | Tier | Approved | Timestamp
+      SHEET_ID: 'YOUR_GOOGLE_SHEET_ID',
+
+      // Google Form prefilled URL for free submissions
+      // Create a Google Form with fields for Name, Message, Link, Tier
+      GOOGLE_FORM_URL: 'https://docs.google.com/forms/d/e/YOUR_FORM_ID/viewform',
+
+      // Razorpay payment links (create at https://dashboard.razorpay.com/app/payment-links)
+      RAZORPAY_FEATURED_LINK: 'https://rzp.io/l/YOUR_FEATURED_LINK',
+      RAZORPAY_PREMIUM_LINK: 'https://rzp.io/l/YOUR_PREMIUM_LINK',
+
+      // Site URL for sharing
+      SITE_URL: 'https://internetwall.vercel.app',
+
+      // Slots config
+      TOTAL_PREMIUM_SLOTS: 100,
+    };
+
+    const isConfigured = CONFIG.SHEET_ID !== 'YOUR_GOOGLE_SHEET_ID';
+
+    // =========================================================
+    //  DEMO DATA (shown when sheet isn't configured)
+    // =========================================================
+    const DEMO_DATA = [
+      { Name: 'Satoshi', Message: 'Buy Bitcoin. Not financial advice. Actually it is. Buy Bitcoin. 🚀', Link: '', Tier: 'Premium', Approved: 'TRUE', Timestamp: '2026-04-01' },
+      { Name: 'Priya', Message: 'Quit my 9-5, built a SaaS, now I panic at 3 AM about churn rates instead 😅', Link: 'https://twitter.com', Tier: 'Premium', Approved: 'TRUE', Timestamp: '2026-04-02' },
+      { Name: 'ChadGPT', Message: 'I asked ChatGPT to write my wedding vows. Bride said yes. Robot overlords confirmed.', Link: '', Tier: 'Premium', Approved: 'TRUE', Timestamp: '2026-03-28' },
+      { Name: 'DevAnon', Message: 'Deployed on Friday. Slept on Saturday. Debugged on Sunday. Send help. ☕', Link: 'https://github.com', Tier: 'Featured', Approved: 'TRUE', Timestamp: '2026-04-03' },
+      { Name: 'Luna', Message: 'Hot take: Tabs > Spaces. Come at me.', Link: '', Tier: 'Featured', Approved: 'TRUE', Timestamp: '2026-03-30' },
+      { Name: 'Arjun K', Message: 'My portfolio site gets more traffic from my mom than actual recruiters 💀', Link: 'https://example.com', Tier: 'Featured', Approved: 'TRUE', Timestamp: '2026-04-01' },
+      { Name: 'SarahCodes', Message: 'Wrote "Hello World" in 47 languages. Still can\'t center a div.', Link: '', Tier: 'Featured', Approved: 'TRUE', Timestamp: '2026-03-29' },
+      { Name: 'anon_memer', Message: 'This wall is more productive than my sprint backlog', Link: '', Tier: 'Free', Approved: 'TRUE', Timestamp: '2026-04-04' },
+      { Name: 'Raj', Message: 'If you\'re reading this, you should be working', Link: '', Tier: 'Free', Approved: 'TRUE', Timestamp: '2026-03-27' },
+      { Name: 'NightOwl', Message: 'My commit history is just vibes and StackOverflow links', Link: '', Tier: 'Free', Approved: 'TRUE', Timestamp: '2026-03-25' },
+      { Name: 'zeroToOne', Message: 'Left FAANG to build a todo app nobody asked for. Living the dream ✌️', Link: '', Tier: 'Free', Approved: 'TRUE', Timestamp: '2026-03-22' },
+      { Name: 'PixelPusher', Message: 'Dark mode is not a preference, it\'s a personality trait 🌑', Link: '', Tier: 'Free', Approved: 'TRUE', Timestamp: '2026-04-05' },
+    ];
+
+    // =========================================================
+    //  STATE
+    // =========================================================
+    let entries = [];
+    let filter = 'all';
+    let loading = true;
+    let modalOpen = false;
+    let selectedTier = 'free';
+    let isSuccessPage = false;
+
+    // =========================================================
+    //  THEME
+    // =========================================================
+    function initTheme() {
+      const saved = localStorage.getItem('wall-theme');
+      if (saved === 'light') {
+        document.documentElement.setAttribute('data-theme', 'light');
+        document.getElementById('themeToggle').textContent = '☀️';
+      }
+    }
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+      document.documentElement.setAttribute('data-theme', isLight ? '' : 'light');
+      document.getElementById('themeToggle').textContent = isLight ? '🌙' : '☀️';
+      localStorage.setItem('wall-theme', isLight ? 'dark' : 'light');
+    });
+    initTheme();
+
+    // =========================================================
+    //  DATA FETCHING
+    // =========================================================
+    async function fetchEntries() {
+      if (!isConfigured) {
+        entries = DEMO_DATA.filter(r => r.Approved === 'TRUE');
+        loading = false;
+        render();
+        return;
+      }
+      try {
+        const res = await fetch(`https://opensheet.elk.sh/${CONFIG.SHEET_ID}/Sheet1`);
+        const data = await res.json();
+        entries = data.filter(r => r.Approved === 'TRUE');
+      } catch (err) {
+        console.error('Failed to fetch entries:', err);
+        entries = [];
+      }
+      loading = false;
+      render();
+    }
+
+    // =========================================================
+    //  SORT & FILTER
+    // =========================================================
+    function tierOrder(tier) {
+      const t = (tier || '').toLowerCase();
+      if (t === 'premium') return 0;
+      if (t === 'featured') return 1;
+      return 2;
+    }
+
+    function getFiltered() {
+      let list = [...entries];
+      if (filter !== 'all') {
+        list = list.filter(e => (e.Tier || '').toLowerCase() === filter);
+      }
+      list.sort((a, b) => {
+        const tierDiff = tierOrder(a.Tier) - tierOrder(b.Tier);
+        if (tierDiff !== 0) return tierDiff;
+        return new Date(b.Timestamp || 0) - new Date(a.Timestamp || 0);
+      });
+      return list;
+    }
+
+    // =========================================================
+    //  SHARING
+    // =========================================================
+    function shareTile(name) {
+      const text = `I made it to the Internet Wall of Fame & Shame 😂🔥 check it out: ${CONFIG.SITE_URL}`;
+      if (navigator.share) {
+        navigator.share({ title: 'Internet Wall', text, url: CONFIG.SITE_URL }).catch(() => {});
+      } else {
+        const twitterUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`;
+        window.open(twitterUrl, '_blank');
+      }
+    }
+
+    function copyLink(btn) {
+      navigator.clipboard.writeText(CONFIG.SITE_URL).then(() => {
+        btn.classList.add('copied');
+        btn.innerHTML = '✓ Copied';
+        setTimeout(() => {
+          btn.classList.remove('copied');
+          btn.innerHTML = '↗ Share';
+        }, 2000);
+      });
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2500);
+    }
+
+    // =========================================================
+    //  SUBMISSION
+    // =========================================================
+    function handleSubmit() {
+      const name = document.getElementById('f-name')?.value?.trim();
+      const message = document.getElementById('f-message')?.value?.trim();
+      const link = document.getElementById('f-link')?.value?.trim();
+
+      if (!name || !message) {
+        showToast('⚠️ Name and message are required');
+        return;
+      }
+      if (message.length > 120) {
+        showToast('⚠️ Message must be 120 chars or fewer');
+        return;
+      }
+
+      if (selectedTier === 'free') {
+        // Redirect to Google Form with prefilled params
+        const formUrl = `${CONFIG.GOOGLE_FORM_URL}?usp=pp_url&entry.NAME=${encodeURIComponent(name)}&entry.MESSAGE=${encodeURIComponent(message)}&entry.LINK=${encodeURIComponent(link)}&entry.TIER=Free`;
+        window.open(formUrl, '_blank');
+        showToast('📝 Redirecting to submission form…');
+        closeModal();
+      } else if (selectedTier === 'featured') {
+        const returnUrl = `${CONFIG.SITE_URL}/success.html?name=${encodeURIComponent(name)}&tier=featured`;
+        window.open(`${CONFIG.RAZORPAY_FEATURED_LINK}?redirect=${encodeURIComponent(returnUrl)}`, '_blank');
+        showToast('💳 Redirecting to payment…');
+        closeModal();
+      } else if (selectedTier === 'premium') {
+        const returnUrl = `${CONFIG.SITE_URL}/success.html?name=${encodeURIComponent(name)}&tier=premium`;
+        window.open(`${CONFIG.RAZORPAY_PREMIUM_LINK}?redirect=${encodeURIComponent(returnUrl)}`, '_blank');
+        showToast('💳 Redirecting to payment…');
+        closeModal();
+      }
+    }
+
+    function openModal() {
+      modalOpen = true;
+      render();
+      requestAnimationFrame(() => {
+        document.querySelector('.modal-overlay')?.classList.add('open');
+      });
+    }
+
+    function closeModal() {
+      document.querySelector('.modal-overlay')?.classList.remove('open');
+      setTimeout(() => { modalOpen = false; render(); }, 300);
+    }
+
+    // =========================================================
+    //  CHECK SUCCESS PAGE
+    // =========================================================
+    function checkSuccessPage() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('success') === 'true' || window.location.pathname.includes('success')) {
+        isSuccessPage = true;
+      }
+      // Also handle ?name=...&tier=... pattern
+      if (params.get('tier') && params.get('name')) {
+        isSuccessPage = true;
+      }
+    }
+    checkSuccessPage();
+
+    // =========================================================
+    //  RENDER
+    // =========================================================
+    function render() {
+      const app = document.getElementById('app');
+
+      if (isSuccessPage) {
+        const params = new URLSearchParams(window.location.search);
+        const name = params.get('name') || 'Legend';
+        const tier = params.get('tier') || 'featured';
+        app.innerHTML = renderSuccess(name, tier);
+        return;
+      }
+
+      const filtered = getFiltered();
+      const premiumCount = entries.filter(e => (e.Tier||'').toLowerCase() === 'premium').length;
+      const slotsLeft = Math.max(0, CONFIG.TOTAL_PREMIUM_SLOTS - premiumCount);
+      const slotPercent = Math.min(100, (premiumCount / CONFIG.TOTAL_PREMIUM_SLOTS) * 100);
+
+      app.innerHTML = `
+        <!-- Hero -->
+        <section class="hero">
+          <div class="hero-badge"><span class="pulse"></span> Live & open for entries</div>
+          <h1>Internet Wall of<br><span class="gradient">Fame & Shame</span> 🚀</h1>
+          <p>Get yourself immortalized on the internet 😏<br>Drop a flex, a roast, or a confession.</p>
+          <button class="hero-cta" onclick="openModal()">⚡ Get Featured</button>
+          <div class="counter">🔥 <strong>${entries.length}</strong> people already on the wall</div>
+        </section>
+
+        <!-- Scarcity -->
+        <div class="scarcity">
+          ⏳ Only <strong>${slotsLeft}</strong> premium slots remaining
+          <span class="bar"><span class="bar-fill" style="width: ${slotPercent}%"></span></span>
+        </div>
+
+        ${!isConfigured ? `
+        <div class="config-banner" style="text-align:center;">
+          <strong>🔧 Demo Mode</strong> — You're seeing sample data.<br>
+          Edit the <code>CONFIG</code> object in <code>index.html</code> to connect your Google Sheet,
+          Google Form, and Razorpay links. See the README for instructions.
+        </div>` : ''}
+
+        <!-- Filters -->
+        <div class="filters">
+          <button class="filter-btn ${filter==='all'?'active':''}" onclick="setFilter('all')">All</button>
+          <button class="filter-btn ${filter==='premium'?'active':''}" onclick="setFilter('premium')">👑 Premium</button>
+          <button class="filter-btn ${filter==='featured'?'active':''}" onclick="setFilter('featured')">⭐ Featured</button>
+          <button class="filter-btn ${filter==='free'?'active':''}" onclick="setFilter('free')">Free</button>
+        </div>
+
+        <!-- Wall -->
+        ${loading ? `<div class="loading"><div class="spinner"></div>Loading the wall…</div>` : `
+          <div class="wall">
+            ${filtered.length === 0 ? `
+              <div class="empty-state">
+                <div class="emoji">🫠</div>
+                <p>No entries yet. Be the first!</p>
+              </div>
+            ` : filtered.map((entry, i) => renderTile(entry, i)).join('')}
+          </div>
+        `}
+
+        <!-- Footer -->
+        <footer class="footer">
+          Made with ☕ and questionable life decisions &nbsp;·&nbsp; <a href="#" onclick="openModal();return false;">Add yours</a>
+        </footer>
+
+        <!-- Modal -->
+        ${modalOpen ? renderModal() : ''}
+      `;
+    }
+
+    function renderTile(entry, index) {
+      const tier = (entry.Tier || 'free').toLowerCase();
+      const delay = Math.min(index * 0.06, 0.6);
+      const linkDomain = entry.Link ? entry.Link.replace(/https?:\/\/(www\.)?/, '').split('/')[0] : '';
+      return `
+        <div class="tile ${tier}" style="animation-delay:${delay}s">
+          ${tier === 'premium' ? '<span class="pin-icon">📌</span>' : ''}
+          <div class="tile-header">
+            <span class="tile-name">${escapeHtml(entry.Name || 'Anon')}</span>
+            <span class="tile-badge ${tier}">${tier === 'premium' ? '👑 Premium' : tier === 'featured' ? '⭐ Featured' : 'Free'}</span>
+          </div>
+          <div class="tile-message">${escapeHtml(entry.Message || '')}</div>
+          <div class="tile-footer">
+            ${entry.Link ? `<a class="tile-link" href="${escapeHtml(entry.Link)}" target="_blank" rel="noopener">${linkDomain} ↗</a>` : '<span></span>'}
+            <button class="share-btn" onclick="copyLink(this)">↗ Share</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderModal() {
+      return `
+        <div class="modal-overlay" onclick="if(event.target===this)closeModal()">
+          <div class="modal" style="position:relative">
+            <button class="modal-close" onclick="closeModal()">✕</button>
+            <h2>Get on the Wall ✍️</h2>
+            <p class="subtitle">Leave your mark. Fame or shame — you choose.</p>
+
+            <div class="form-group">
+              <label>Name / Handle</label>
+              <input id="f-name" type="text" placeholder="SatoshiLite69" maxlength="50" />
+            </div>
+
+            <div class="form-group">
+              <label>Your Message</label>
+              <textarea id="f-message" placeholder="Drop your flex, roast, or confession…" maxlength="120" oninput="updateCharCount()"></textarea>
+              <span class="char-count" id="charCount">0 / 120</span>
+            </div>
+
+            <div class="form-group">
+              <label>Link (optional)</label>
+              <input id="f-link" type="url" placeholder="https://your-thing.com" />
+            </div>
+
+            <div class="form-group">
+              <label>Choose your tier</label>
+              <div class="tier-options">
+                <label class="tier-option ${selectedTier==='free'?'selected':''}" onclick="selectTier('free')">
+                  <input type="radio" name="tier" value="free" ${selectedTier==='free'?'checked':''} />
+                  <span class="tier-radio"></span>
+                  <span class="tier-info">
+                    <span class="tier-name">Free</span>
+                    <span class="tier-desc">Slow approval, bottom of the wall</span>
+                  </span>
+                  <span class="tier-price">₹0</span>
+                </label>
+                <label class="tier-option featured-tier ${selectedTier==='featured'?'selected':''}" onclick="selectTier('featured')" style="position:relative">
+                  <span class="popular-tag">POPULAR</span>
+                  <input type="radio" name="tier" value="featured" ${selectedTier==='featured'?'checked':''} />
+                  <span class="tier-radio"></span>
+                  <span class="tier-info">
+                    <span class="tier-name">⭐ Featured</span>
+                    <span class="tier-desc">Fast approval, featured section</span>
+                  </span>
+                  <span class="tier-price">₹199</span>
+                </label>
+                <label class="tier-option premium-tier ${selectedTier==='premium'?'selected':''}" onclick="selectTier('premium')">
+                  <input type="radio" name="tier" value="premium" ${selectedTier==='premium'?'checked':''} />
+                  <span class="tier-radio"></span>
+                  <span class="tier-info">
+                    <span class="tier-name">👑 Premium</span>
+                    <span class="tier-desc">Instant approval, pinned to the top forever</span>
+                  </span>
+                  <span class="tier-price">₹499</span>
+                </label>
+              </div>
+            </div>
+
+            <button class="submit-btn" onclick="handleSubmit()">
+              ${selectedTier === 'free' ? '📝 Submit for Free' : selectedTier === 'featured' ? '⭐ Pay ₹199 & Get Featured' : '👑 Pay ₹499 & Go Premium'}
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSuccess(name, tier) {
+      const emoji = tier === 'premium' ? '👑' : '⭐';
+      return `
+        <div class="success-container">
+          <div class="success-card">
+            <div class="success-emoji">🎉</div>
+            <h2>You're in, ${escapeHtml(name)}!</h2>
+            <p>
+              Payment received for <strong>${emoji} ${tier.charAt(0).toUpperCase() + tier.slice(1)}</strong> tier.
+              <br><br>
+              Now submit your details so we can add you to the wall. Click below to fill out the quick form:
+            </p>
+            <a class="success-link" href="${CONFIG.GOOGLE_FORM_URL}" target="_blank">
+              📝 Submit your details →
+            </a>
+            <br><br>
+            <a class="success-link" href="${CONFIG.SITE_URL}" style="color:var(--text-dim);font-size:13px;">
+              ← Back to the Wall
+            </a>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================
+    //  HELPERS
+    // =========================================================
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    function setFilter(f) {
+      filter = f;
+      render();
+    }
+
+    function selectTier(tier) {
+      selectedTier = tier;
+      render();
+      // Re-open modal appearance
+      requestAnimationFrame(() => {
+        document.querySelector('.modal-overlay')?.classList.add('open');
+      });
+    }
+
+    function updateCharCount() {
+      const ta = document.getElementById('f-message');
+      const counter = document.getElementById('charCount');
+      if (ta && counter) {
+        const len = ta.value.length;
+        counter.textContent = `${len} / 120`;
+        counter.classList.toggle('warn', len > 100);
+      }
+    }
+
+    // =========================================================
+    //  INIT
+    // =========================================================
+    if (!isSuccessPage) {
+      fetchEntries();
+    } else {
+      loading = false;
+      render();
+    }
+  </script>
+</body>
+</html>
